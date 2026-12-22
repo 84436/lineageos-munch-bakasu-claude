@@ -1,0 +1,11 @@
+LineageOS build : lineage-23.2-20261221-nightly-munch
+Stock boot.img  : https://mirrorbits.lineageos.org/full/munch/20261221/boot.img
+                  sha256 0ffa2af3b2eb55753928db8c6ebd0d0fef498dbe9b52acd34f6831073750bbf0
+Kernel source   : https://github.com/LineageOS/android_kernel_xiaomi_sm8250 @ 71b13e62f057a649b77fe4062feb73ee72ad609c
+Kernel release  : 4.19.325-cip131-st15-perf-g71b13e62f057
+BakaSU          : v1.0.0-5a0e8dd6 (commit 5a0e8dd6cbfe62690d8060a3c3e98d35fe686eac)
+Toolchain       : Android (14054515, +pgo, +bolt, +lto, +mlgo, based on r563880c) clang version 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 5e96669f06077099aa41290cdb4c5e6fa0f59349)
+Built           : 2026-12-22T17:01:29Z
+
+1b1068488f42e10b2b690b1d3272eb84da7738c10dbdd4e0b32b071bd240a608  Image
+8943d2478d0e07611b4239b68124cacef79dcb24b0aa6c216d478199c64683a8  boot-lineage-23.2-20261221-munch-bakasu-v1.0.0-5a0e8dd6.img
