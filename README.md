@@ -20,37 +20,43 @@ Older managers, including the nightly used with the v4.2.0-rc3 builds (UAPI 6), 
 Each update replaces `boot`, so rebuild for every new build.
 
 ```sh
-./build.sh 20261130                # LineageOS build date; omit for the newest
-BAKASU_REF=v1.0.0 ./build.sh       # pin BakaSU (default: main)
+./build.sh                         # newest LineageOS build
+./build.sh 20261221                # a given LineageOS build date
+BAKASU_REF=main ./build.sh         # another BakaSU tag, branch or commit (default: v1.0.0)
+./build.sh --config                # download, patch, configure and check, without compiling
+./build.sh --fetch                 # download only
 ```
-Needs Linux x86_64, about 15 GB free, 16 GB RAM, and `git make curl python3 flex bison bc cpio tar`
-(Ubuntu: `apt install git make curl python3 flex bison bc cpio libssl-dev libelf-dev`).
-It took about 10 minutes on 4 cores, plus a 1.2 GB toolchain download the first time.
+Needs Linux x86_64, about 15 GB free and 16 GB RAM. `setup.sh` (Ubuntu, as root) installs the packages and
+downloads everything to `/opt/munch`, about 2.5 minutes. The compile took about 10 minutes on 4 cores with the original script.
 
-`build.sh` produced the 20261130 build. It automates the steps that were done by hand for the 20261123 build:
-1. Reads the build from download.lineageos.org, downloads its `boot.img` and `build-manifest.xml`, checks sha256.
-2. Takes the kernel commit, the AOSP clang revision and the mkbootimg revision from the manifest.
+Downloads and the kernel tree go to `/opt/munch` if it exists, else `./work` (override with `WORK=`).
+They are kept between runs, so later builds download and compile only what changed.
+
+`build.sh` is a rewrite (2026-12-24) of a script that was lost when this repo was split off. All steps except the
+compile itself were checked: with the published 20261221 `Image` it reproduces the published boot image bit for bit.
+
+1. Reads the build from download.lineageos.org, downloads its `boot.img` (sha256 checked) and `build-manifest.xml`.
+2. Takes the kernel, AOSP clang and mkbootimg revisions from the manifest.
 3. Reads the version string and clang version from the stock kernel, downloads that exact AOSP clang.
-4. Fetches the kernel at that commit, runs BakaSU `setup.sh`, applies `patches/bakasu-manual-hooks-4.19.patch`.
+4. Checks out the kernel at that commit, adds BakaSU, applies `patches/bakasu-manual-hooks-4.19.patch`.
 5. Adds `configs/ksu.config`, pins `.scmversion`, and stops if the kernel release or the config (outside KSU options) differs from stock.
 6. Builds `Image`, checks the version string and that every hook is called, repacks the stock `boot.img`.
-7. Writes everything to `out/lineage-<ver>-<date>-bakasu-<bakasu version>/` and prints the branch name to use.
+7. Writes everything to `out/lineage-<ver>-<date>-bakasu-<bakasu version>/`.
 
-Then commit `build.sh` changes and the new `BUILD-INFO.txt` on a branch named
-`xiaomi-munch-kernel-lineageos-23.2-bakasu-<BakaSU version>`.
+Then copy `BUILD-INFO.txt` to `builds/<same name>/`, update "Latest build" above, and commit.
 
 ## If build.sh stops
 
 | Message | Fix |
 |---|---|
-| hook patch no longer applies | LineageOS changed a hooked file. Redo the hooks by hand (see `PROMPT.md`), then save them with the `git diff` command it prints. |
+| hook patch no longer applies | LineageOS changed a hooked file. Redo the hooks by hand (https://bakasu.org/guide/manual-integrate.html), then save them with the `git diff` command it prints. |
 | `You lost <hook> hook` / `<x> is incompatible hook` | BakaSU changed its hook rules. Check https://bakasu.org/guide/manual-integrate.html and update the patch. |
 | config differs from the stock kernel | A device config fragment changed. Check the list in the device repos' `BoardConfig*.mk` (`TARGET_KERNEL_CONFIG`) and update `FRAGMENTS` in `build.sh`. |
 | kernel release differs from stock | The version string scheme changed. Compare with the stock kernel's `Linux version` string. |
 
 ## Files
 - `build.sh`: the rebuild script.
+- `setup.sh`: prepares a fresh machine; the cloud environment runs it before a session starts.
 - `patches/bakasu-manual-hooks-4.19.patch`: the manual hooks (`fs/exec.c`, `fs/open.c`, `fs/stat.c`, `kernel/reboot.c`).
 - `configs/ksu.config`: config fragment that enables BakaSU with manual hooks.
-- `PROMPT.md`: the original instructions, plus corrections learned during the first build.
 - `builds/`: build records (`BUILD-INFO.txt`).
