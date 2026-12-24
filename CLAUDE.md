@@ -5,3 +5,4 @@
 - When it stops with an error, see "If build.sh stops" in `README.md`. Do not bypass its checks.
 - After a build: send the user the boot image from `out/`, then add the build record as `README.md` describes.
 - Commit everything a fresh clone needs. Containers get wiped; `/opt/munch`, `work/` and `out/` are not in git.
+- Commit and push directly to `main`, no branches or pull requests. The owner is the only user and rewinds with tags.
